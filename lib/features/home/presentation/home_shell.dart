@@ -284,13 +284,139 @@ class _ReportsPageState extends State<_ReportsPage> {
   }
 }
 
-class _SettingsPage extends StatelessWidget {
+class _SettingsPage extends StatefulWidget {
   const _SettingsPage();
+
+  @override
+  State<_SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<_SettingsPage> {
+  late Future<AppSettings> _settingsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  void _reload() {
+    _settingsFuture = AppDatabase.instance.getSettings();
+  }
+
+  Future<void> _editSettings(AppSettings settings) async {
+    final formKey = GlobalKey<FormState>();
+    final teamName = TextEditingController(text: settings.teamName);
+    final activity = TextEditingController(text: settings.activityDescription);
+    final manager1 = TextEditingController(text: settings.manager1Name);
+    final phone1 = TextEditingController(text: settings.manager1Phone);
+    final manager2 = TextEditingController(text: settings.manager2Name);
+    final phone2 = TextEditingController(text: settings.manager2Phone);
+    var saving = false;
+
+    final updated = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('تعديل بيانات الفرقة'),
+          content: SizedBox(
+            width: 440,
+            child: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _editField(teamName, 'اسم الفرقة'),
+                    _editField(activity, 'وصف النشاط', maxLines: 3),
+                    const SizedBox(height: 8),
+                    _editField(manager1, 'اسم المسؤول الأول'),
+                    _editField(phone1, 'هاتف المسؤول الأول',
+                        keyboardType: TextInputType.phone),
+                    const SizedBox(height: 8),
+                    _editField(manager2, 'اسم المسؤول الثاني'),
+                    _editField(phone2, 'هاتف المسؤول الثاني',
+                        keyboardType: TextInputType.phone),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: saving ? null : () => Navigator.pop(dialogContext, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: saving ? null : () async {
+                if (!formKey.currentState!.validate()) return;
+                setDialogState(() => saving = true);
+                try {
+                  await AppDatabase.instance.saveSettings(AppSettings(
+                    teamName: teamName.text.trim(),
+                    activityDescription: activity.text.trim(),
+                    manager1Name: manager1.text.trim(),
+                    manager1Phone: phone1.text.trim(),
+                    manager2Name: manager2.text.trim(),
+                    manager2Phone: phone2.text.trim(),
+                    nextReportNumber: settings.nextReportNumber,
+                  ));
+                  if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+                } catch (_) {
+                  setDialogState(() => saving = false);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('تعذر حفظ البيانات. حاول مرة أخرى.')),
+                  );
+                }
+              },
+              child: Text(saving ? 'جارٍ الحفظ...' : 'حفظ التعديلات'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    teamName.dispose();
+    activity.dispose();
+    manager1.dispose();
+    phone1.dispose();
+    manager2.dispose();
+    phone2.dispose();
+
+    if (updated == true && mounted) {
+      setState(_reload);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تحديث بيانات الفرقة بنجاح')),
+      );
+    }
+  }
+
+  Widget _editField(
+    TextEditingController controller,
+    String label, {
+    int maxLines = 1,
+    TextInputType? keyboardType,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextFormField(
+        controller: controller,
+        maxLines: maxLines,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+        ),
+        validator: (value) =>
+            value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<AppSettings>(
-      future: AppDatabase.instance.getSettings(),
+      future: _settingsFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -302,9 +428,20 @@ class _SettingsPage extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
-              'بيانات الفرقة',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'بيانات الفرقة',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: () => _editSettings(settings),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('تعديل البيانات'),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             Card(
@@ -341,6 +478,11 @@ class _SettingsPage extends StatelessWidget {
                 title: Text('حفظ محلي'),
                 subtitle: Text('تُحفظ بيانات التطبيق على هذا الجهاز.'),
               ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'التعديلات ستُستخدم في الكشوفات الجديدة فقط، ولن تغيّر بيانات الكشوفات السابقة.',
+              style: TextStyle(color: Colors.grey, fontSize: 12),
             ),
           ],
         );
