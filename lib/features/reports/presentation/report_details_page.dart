@@ -52,7 +52,7 @@ class _ReportDetailsPageState extends State<ReportDetailsPage> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('حذف الكشف'),
         content: Text(
-          'هل أنت متأكد من حذف الكشف رقم ${widget.reportId}؟ لا يمكن التراجع عن هذه العملية.',
+          'هل أنت متأكد من حذف هذا الكشف وجميع بيانات العمال المرتبطة به؟ لا يمكن التراجع عن هذه العملية.',
         ),
         actions: [
           TextButton(
