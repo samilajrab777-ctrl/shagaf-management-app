@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../models/app_settings.dart';
 import '../../../models/report.dart';
+import '../../reports/presentation/create_report_page.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -14,6 +15,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
+  final GlobalKey<_ReportsPageState> _reportsKey = GlobalKey<_ReportsPageState>();
 
   static const _titles = ['الرئيسية', 'الكشوفات', 'الإعدادات'];
 
@@ -21,11 +23,21 @@ class _HomeShellState extends State<HomeShell> {
     setState(() => _selectedIndex = index);
   }
 
+  Future<void> _openCreateReport() async {
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const CreateReportPage()),
+    );
+    if (created == true) {
+      _reportsKey.currentState?.reload();
+      if (mounted) setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = [
       _DashboardPage(onOpenReports: () => _selectPage(1)),
-      const _ReportsPage(),
+      _ReportsPage(key: _reportsKey),
       const _SettingsPage(),
     ];
 
@@ -44,6 +56,13 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
         body: IndexedStack(index: _selectedIndex, children: pages),
+        floatingActionButton: _selectedIndex == 1
+            ? FloatingActionButton.extended(
+                onPressed: _openCreateReport,
+                icon: const Icon(Icons.add),
+                label: const Text('كشف جديد'),
+              )
+            : null,
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: _selectPage,
@@ -180,6 +199,10 @@ class _ReportsPageState extends State<_ReportsPage> {
 
   void _loadReports() {
     _reportsFuture = AppDatabase.instance.getReports();
+  }
+
+  void reload() {
+    setState(_loadReports);
   }
 
   @override
