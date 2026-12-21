@@ -62,7 +62,6 @@ class ReportPdfService {
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.fromLTRB(28, 24, 28, 24),
-      textDirection: pw.TextDirection.rtl,
       header: (ctx) => pw.Column(children: [
         pw.Container(
           padding: const pw.EdgeInsets.fromLTRB(10, 8, 10, 10),
@@ -72,7 +71,6 @@ class ReportPdfService {
             borderRadius: pw.BorderRadius.circular(10),
           ),
           child: pw.Row(
-            textDirection: pw.TextDirection.ltr,
             crossAxisAlignment: pw.CrossAxisAlignment.center,
             children: [
               pw.Expanded(
