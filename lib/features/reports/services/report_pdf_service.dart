@@ -30,11 +30,13 @@ class ReportPdfService {
       textDirection: pw.TextDirection.rtl, textAlign: align);
 
   static pw.Widget cell(String value, MultilingualFont font,
-      {bool header = false, bool bold = false, pw.TextAlign align = pw.TextAlign.center}) =>
+      {bool header = false, bool bold = false, PdfColor? background,
+      pw.TextAlign align = pw.TextAlign.center}) =>
     pw.Container(alignment: pw.Alignment.center,
-      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 7),
-      color: header ? green : PdfColors.white,
-      child: txt(value, font, color: header ? PdfColors.white : PdfColors.black,
+      padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+      color: header ? green : (background ?? PdfColors.white),
+      child: txt(value, font,
+        color: header ? PdfColors.white : PdfColors.black,
         bold: header || bold, align: align));
 
   static Future<Uint8List> build(Report report, List<ReportItem> items) async {
@@ -45,13 +47,17 @@ class ReportPdfService {
     final d = report.reportDate.toLocal();
     final date = '${d.year}/${d.month.toString().padLeft(2, '0')}/${d.day.toString().padLeft(2, '0')}';
 
-    final workerRows = items.map((e) => pw.TableRow(children: [
-      cell(money(e.totalAmount), font, bold: true),
-      cell(money(e.dailyWage), font),
-      cell(e.daysCount.toString(), font),
-      cell(e.workerName, font, align: pw.TextAlign.right),
-      cell(e.rowNumber.toString(), font),
-    ])).toList();
+    final workerRows = items.asMap().entries.map((entry) {
+      final item = entry.value;
+      final rowColor = entry.key.isEven ? PdfColors.white : pale;
+      return pw.TableRow(children: [
+        cell(money(item.totalAmount), font, bold: true, background: rowColor),
+        cell(money(item.dailyWage), font, background: rowColor),
+        cell(item.daysCount.toString(), font, background: rowColor),
+        cell(item.workerName, font, background: rowColor, align: pw.TextAlign.right),
+        cell(item.rowNumber.toString(), font, background: rowColor),
+      ]);
+    }).toList();
 
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
