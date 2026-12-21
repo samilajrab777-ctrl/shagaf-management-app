@@ -4,27 +4,121 @@ import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../models/report.dart';
 import '../../../models/report_item.dart';
+import 'edit_report_page.dart';
 
-class ReportDetailsPage extends StatelessWidget {
+class ReportDetailsPage extends StatefulWidget {
   const ReportDetailsPage({super.key, required this.reportId});
 
   final int reportId;
+
+  @override
+  State<ReportDetailsPage> createState() => _ReportDetailsPageState();
+}
+
+class _ReportDetailsPageState extends State<ReportDetailsPage> {
+  late Future<Report?> _reportFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  void _reload() {
+    _reportFuture = AppDatabase.instance.getReportById(widget.reportId);
+  }
 
   String _date(DateTime value) {
     final date = value.toLocal();
     return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 
-  String _money(int value) => '$value ر.ي';
+  Future<void> _edit() async {
+    final report = await AppDatabase.instance.getReportById(widget.reportId);
+    if (report == null || !mounted) return;
+    final items = await AppDatabase.instance.getReportItems(widget.reportId);
+    if (!mounted) return;
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => EditReportPage(report: report, items: items),
+      ),
+    );
+    if (changed == true && mounted) setState(_reload);
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('حذف الكشف'),
+        content: Text(
+          'هل أنت متأكد من حذف الكشف رقم ${widget.reportId}؟ لا يمكن التراجع عن هذه العملية.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await AppDatabase.instance.deleteReport(widget.reportId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم حذف الكشف')),
+      );
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذر حذف الكشف. حاول مرة أخرى.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: const Text('تفاصيل الكشف')),
+        appBar: AppBar(
+          title: const Text('تفاصيل الكشف'),
+          actions: [
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'edit') _edit();
+                if (value == 'delete') _delete();
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: 'edit',
+                  child: ListTile(
+                    dense: true,
+                    leading: Icon(Icons.edit_outlined),
+                    title: Text('تعديل الكشف'),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: ListTile(
+                    dense: true,
+                    leading: Icon(Icons.delete_outline, color: AppColors.error),
+                    title: Text('حذف الكشف'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
         body: FutureBuilder<Report?>(
-          future: AppDatabase.instance.getReportById(reportId),
+          future: _reportFuture,
           builder: (context, reportSnapshot) {
             if (reportSnapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
@@ -37,7 +131,7 @@ class ReportDetailsPage extends StatelessWidget {
               return const Center(child: Text('هذا الكشف غير موجود أو تم حذفه'));
             }
             return FutureBuilder<List<ReportItem>>(
-              future: AppDatabase.instance.getReportItems(reportId),
+              future: AppDatabase.instance.getReportItems(widget.reportId),
               builder: (context, itemsSnapshot) {
                 if (itemsSnapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -65,10 +159,8 @@ class ReportDetailsPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             _infoLine('تاريخ الكشف', _date(report.reportDate)),
-                            _infoLine(
-                              'الحالة',
-                              report.status == 'draft' ? 'مسودة' : 'معتمد',
-                            ),
+                            _infoLine('الحالة',
+                                report.status == 'draft' ? 'مسودة' : 'معتمد'),
                             _infoLine('الكشف مقدم إلى', report.requestedFrom),
                             if (report.notes.trim().isNotEmpty)
                               _infoLine('ملاحظات', report.notes),
@@ -77,10 +169,8 @@ class ReportDetailsPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
-                      'بيانات العمال',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
+                    const Text('بيانات العمال',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     if (items.isEmpty)
                       const Card(
@@ -101,33 +191,19 @@ class ReportDetailsPage extends StatelessWidget {
                               DataColumn(label: Text('الأجرة اليومية'), numeric: true),
                               DataColumn(label: Text('الإجمالي'), numeric: true),
                             ],
-                            rows: items
-                                .map(
-                                  (item) => DataRow(
-                                    cells: [
-                                      DataCell(Text(item.workerName)),
-                                      DataCell(Text(item.daysCount.toString())),
-                                      DataCell(Text(item.dailyWage.toString())),
-                                      DataCell(
-                                        Text(
-                                          item.totalAmount.toString(),
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                                .toList(),
+                            rows: items.map((item) => DataRow(cells: [
+                              DataCell(Text(item.workerName)),
+                              DataCell(Text(item.daysCount.toString())),
+                              DataCell(Text(item.dailyWage.toString())),
+                              DataCell(Text(item.totalAmount.toString(),
+                                  style: const TextStyle(fontWeight: FontWeight.bold))),
+                            ])).toList(),
                           ),
                         ),
                       ),
                     const SizedBox(height: 18),
-                    const Text(
-                      'ملخص الأجور',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
+                    const Text('ملخص الأجور',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     Card(
                       color: AppColors.secondary,
@@ -139,20 +215,14 @@ class ReportDetailsPage extends StatelessWidget {
                             const SizedBox(height: 10),
                             _amountLine('أجرة المعلم', report.teacherFee),
                             const Divider(height: 22),
-                            _amountLine(
-                              'الإجمالي النهائي',
-                              report.grandTotal,
-                              bold: true,
-                            ),
+                            _amountLine('الإجمالي النهائي', report.grandTotal, bold: true),
                           ],
                         ),
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
-                      'بيانات ترويسة الكشف',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
+                    const Text('بيانات ترويسة الكشف',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     Card(
                       child: Column(
@@ -183,13 +253,10 @@ class ReportDetailsPage extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 112,
-            child: Text(label, style: const TextStyle(color: Colors.grey)),
-          ),
-          Expanded(
-            child: Text(value, style: const TextStyle(fontWeight: FontWeight.w500)),
-          ),
+          SizedBox(width: 112,
+              child: Text(label, style: const TextStyle(color: Colors.grey))),
+          Expanded(child: Text(value,
+              style: const TextStyle(fontWeight: FontWeight.w500))),
         ],
       ),
     );
@@ -198,16 +265,10 @@ class ReportDetailsPage extends StatelessWidget {
   Widget _amountLine(String label, int amount, {bool bold = false}) {
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(fontWeight: bold ? FontWeight.bold : FontWeight.normal),
-          ),
-        ),
-        Text(
-          _money(amount),
-          style: TextStyle(fontWeight: bold ? FontWeight.bold : FontWeight.w600),
-        ),
+        Expanded(child: Text(label,
+            style: TextStyle(fontWeight: bold ? FontWeight.bold : FontWeight.normal))),
+        Text('$amount ر.ي',
+            style: TextStyle(fontWeight: bold ? FontWeight.bold : FontWeight.w600)),
       ],
     );
   }
