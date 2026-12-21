@@ -182,7 +182,7 @@ class _DashboardPage extends StatelessWidget {
 }
 
 class _ReportsPage extends StatefulWidget {
-  const _ReportsPage();
+  const _ReportsPage({super.key});
 
   @override
   State<_ReportsPage> createState() => _ReportsPageState();
@@ -247,7 +247,7 @@ class _ReportsPageState extends State<_ReportsPage> {
           child: ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: reports.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (context, index) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final report = reports[index];
               return Card(
