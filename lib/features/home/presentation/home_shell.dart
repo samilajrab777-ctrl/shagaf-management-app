@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../models/app_settings.dart';
 import '../../../models/report.dart';
 import '../../reports/presentation/create_report_page.dart';
+import '../../reports/presentation/report_details_page.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -265,6 +266,14 @@ class _ReportsPageState extends State<_ReportsPage> {
                     '${report.grandTotal} ر.ي',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
+                  onTap: () async {
+                    await Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => ReportDetailsPage(reportId: report.id!),
+                      ),
+                    );
+                    if (mounted) reload();
+                  },
                 ),
               );
             },
