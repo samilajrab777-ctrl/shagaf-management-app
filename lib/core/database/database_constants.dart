@@ -8,6 +8,15 @@ class DatabaseConstants {
   static const String reportItemsTable = 'report_items';
   static const String appSettingsTable = 'app_settings';
 
+  static const String defaultTeamName = 'فرقة الشغف';
+  static const String defaultActivityDescription =
+      'لتقليعة البصل وسقية وأعمال الزراعة الأخرى';
+  static const String defaultManager1Name = 'سليمان سالمين بازهير';
+  static const String defaultManager1Phone = '775588633';
+  static const String defaultManager2Name = 'محمد علي مقشم';
+  static const String defaultManager2Phone = '773588762';
+  static const int firstReportNumber = 242;
+
   static const String createReportsTable = '''
     CREATE TABLE $reportsTable (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,7 +63,7 @@ class DatabaseConstants {
       manager_1_phone TEXT NOT NULL,
       manager_2_name TEXT NOT NULL,
       manager_2_phone TEXT NOT NULL,
-      next_report_number INTEGER NOT NULL CHECK (next_report_number >= 242)
+      next_report_number INTEGER NOT NULL CHECK (next_report_number >= $firstReportNumber)
     )
   ''';
 }
