@@ -212,10 +212,8 @@ class ReportPdfService {
         pw.SizedBox(height: 5),
         pw.Container(height: 3, color: green),
         pw.SizedBox(height: 6),
-        txt('المسؤول الأول: ${report.manager1Name} - ${report.manager1Phone}',
-          font, size: 8, color: green),
-        txt('المسؤول الثاني: ${report.manager2Name} - ${report.manager2Phone}',
-          font, size: 8, color: green),
+        pw.Center(child: txt('فرقة الشغف | معاً لعمل أفضل',
+          font, size: 9, color: green, bold: true)),
       ],
       footer: (ctx) => pw.Center(child: txt(
         'صفحة ${ctx.pageNumber} من ${ctx.pagesCount}',
