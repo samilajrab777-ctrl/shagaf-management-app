@@ -134,7 +134,6 @@ class ReportPdfService {
         ),
         pw.SizedBox(height: 10),
         pw.Row(
-          textDirection: pw.TextDirection.rtl,
           children: [
             pw.Expanded(
               child: pw.Container(
