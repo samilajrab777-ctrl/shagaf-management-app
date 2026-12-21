@@ -58,40 +58,118 @@ class ReportPdfService {
       margin: const pw.EdgeInsets.fromLTRB(28, 24, 28, 24),
       textDirection: pw.TextDirection.rtl,
       header: (ctx) => pw.Column(children: [
-        pw.Row(children: [
-          pw.Container(width: 55, height: 55,
-            decoration: pw.BoxDecoration(color: pale,
-              border: pw.Border.all(color: green, width: 1.5),
-              borderRadius: pw.BorderRadius.circular(10)),
-            child: pw.Center(child: txt('الشغف', font, size: 14, color: green,
-              bold: true, align: pw.TextAlign.center))),
-          pw.SizedBox(width: 10),
-          pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end,
+        pw.Container(
+          padding: const pw.EdgeInsets.fromLTRB(10, 8, 10, 10),
+          decoration: pw.BoxDecoration(
+            color: PdfColors.white,
+            border: pw.Border.all(color: green, width: 1.2),
+            borderRadius: pw.BorderRadius.circular(10),
+          ),
+          child: pw.Row(
+            textDirection: pw.TextDirection.ltr,
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
             children: [
-              txt(report.teamName, font, size: 24, color: green, bold: true),
-              txt(report.activityDescription, font, size: 9, color: green, bold: true),
-            ])),
-        ]),
-        pw.SizedBox(height: 7),
-        pw.Container(height: 4, color: green),
+              pw.Expanded(
+                flex: 5,
+                child: pw.Container(
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: pw.BoxDecoration(
+                    color: pale,
+                    borderRadius: pw.BorderRadius.circular(8),
+                  ),
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                    children: [
+                      txt(report.manager1Name, font, size: 10, color: green, bold: true),
+                      pw.SizedBox(height: 2),
+                      txt(report.manager1Phone, font, size: 10, color: green, bold: true),
+                      pw.Container(height: 0.6, color: PdfColors.grey400,
+                        margin: const pw.EdgeInsets.symmetric(vertical: 4)),
+                      txt(report.manager2Name, font, size: 10, color: green, bold: true),
+                      pw.SizedBox(height: 2),
+                      txt(report.manager2Phone, font, size: 10, color: green, bold: true),
+                    ],
+                  ),
+                ),
+              ),
+              pw.SizedBox(width: 12),
+              pw.Container(width: 1.5, height: 70, color: green),
+              pw.SizedBox(width: 12),
+              pw.Expanded(
+                flex: 7,
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    txt(report.teamName, font, size: 27, color: green, bold: true),
+                    pw.SizedBox(height: 4),
+                    txt(report.activityDescription, font, size: 10, color: green, bold: true),
+                    pw.SizedBox(height: 8),
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.end,
+                      children: [
+                        pw.Container(width: 22, height: 3, color: green),
+                        pw.SizedBox(width: 4),
+                        pw.Container(width: 12, height: 3, color: PdfColor.fromInt(0xFF8DBB70)),
+                        pw.SizedBox(width: 4),
+                        pw.Container(width: 7, height: 3, color: pale),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
         pw.SizedBox(height: 9),
-        pw.Row(children: [
-          pw.Expanded(child: pw.Container(padding: const pw.EdgeInsets.all(8),
-            decoration: pw.BoxDecoration(border: pw.Border.all(color: green),
-              borderRadius: pw.BorderRadius.circular(7)),
-            child: txt('رقم الكشف: ${report.formattedReportNumber}', font, bold: true))),
-          pw.SizedBox(width: 8),
-          pw.Expanded(child: pw.Container(padding: const pw.EdgeInsets.all(8),
-            decoration: pw.BoxDecoration(border: pw.Border.all(color: green),
-              borderRadius: pw.BorderRadius.circular(7)),
-            child: txt('التاريخ: $date', font, bold: true))),
-        ]),
-        pw.SizedBox(height: 7),
-        pw.Container(width: double.infinity, padding: const pw.EdgeInsets.all(8),
-          decoration: pw.BoxDecoration(border: pw.Border.all(color: green),
-            borderRadius: pw.BorderRadius.circular(7)),
-          child: txt('المطلوب من: ${report.requestedFrom}', font, bold: true)),
-        pw.SizedBox(height: 12),
+        pw.Container(
+          height: 5,
+          decoration: pw.BoxDecoration(
+            color: green,
+            borderRadius: pw.BorderRadius.circular(3),
+          ),
+        ),
+        pw.SizedBox(height: 10),
+        pw.Row(
+          textDirection: pw.TextDirection.rtl,
+          children: [
+            pw.Expanded(
+              child: pw.Container(
+                padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                decoration: pw.BoxDecoration(
+                  color: pale,
+                  border: pw.Border.all(color: green, width: 1),
+                  borderRadius: pw.BorderRadius.circular(8),
+                ),
+                child: txt('التاريخ: $date', font, size: 12, bold: true),
+              ),
+            ),
+            pw.SizedBox(width: 9),
+            pw.Expanded(
+              child: pw.Container(
+                padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                decoration: pw.BoxDecoration(
+                  color: pale,
+                  border: pw.Border.all(color: green, width: 1),
+                  borderRadius: pw.BorderRadius.circular(8),
+                ),
+                child: txt('رقم الكشف: ${report.formattedReportNumber}', font,
+                  size: 13, color: green, bold: true),
+              ),
+            ),
+          ],
+        ),
+        pw.SizedBox(height: 8),
+        pw.Container(
+          width: double.infinity,
+          padding: const pw.EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+          decoration: pw.BoxDecoration(
+            border: pw.Border.all(color: green, width: 1),
+            borderRadius: pw.BorderRadius.circular(8),
+          ),
+          child: txt('المطلوب من الأخ: ${report.requestedFrom}', font,
+            size: 12, bold: true),
+        ),
+        pw.SizedBox(height: 13),
       ]),
       build: (ctx) => [
         pw.Table(border: pw.TableBorder.all(color: green, width: 0.65),
