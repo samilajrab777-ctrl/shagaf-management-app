@@ -43,8 +43,7 @@ class ReportPdfService {
     final font = MultilingualFont(data);
     final doc = pw.Document(theme: MultilingualTheme.withFonts(base: font, bold: font));
     final d = report.reportDate.toLocal();
-    final date = d.year.toString() + '/' +
-      d.month.toString().padLeft(2, '0') + '/' + d.day.toString().padLeft(2, '0');
+    final date = '${d.year}/${d.month.toString().padLeft(2, '0')}/${d.day.toString().padLeft(2, '0')}';
 
     final workerRows = items.map((e) => pw.TableRow(children: [
       cell(money(e.totalAmount), font, bold: true),
@@ -80,18 +79,18 @@ class ReportPdfService {
           pw.Expanded(child: pw.Container(padding: const pw.EdgeInsets.all(8),
             decoration: pw.BoxDecoration(border: pw.Border.all(color: green),
               borderRadius: pw.BorderRadius.circular(7)),
-            child: txt('رقم الكشف: ' + report.formattedReportNumber, font, bold: true))),
+            child: txt('رقم الكشف: ${report.formattedReportNumber}', font, bold: true))),
           pw.SizedBox(width: 8),
           pw.Expanded(child: pw.Container(padding: const pw.EdgeInsets.all(8),
             decoration: pw.BoxDecoration(border: pw.Border.all(color: green),
               borderRadius: pw.BorderRadius.circular(7)),
-            child: txt('التاريخ: ' + date, font, bold: true))),
+            child: txt('التاريخ: $date', font, bold: true))),
         ]),
         pw.SizedBox(height: 7),
         pw.Container(width: double.infinity, padding: const pw.EdgeInsets.all(8),
           decoration: pw.BoxDecoration(border: pw.Border.all(color: green),
             borderRadius: pw.BorderRadius.circular(7)),
-          child: txt('المطلوب من: ' + report.requestedFrom, font, bold: true)),
+          child: txt('المطلوب من: ${report.requestedFrom}', font, bold: true)),
         pw.SizedBox(height: 12),
       ]),
       build: (ctx) => [
@@ -127,7 +126,7 @@ class ReportPdfService {
         ]),
         if (report.notes.trim().isNotEmpty) ...[
           pw.SizedBox(height: 10),
-          txt('ملاحظات: ' + report.notes, font),
+          txt('ملاحظات: ${report.notes}', font),
         ],
         pw.SizedBox(height: 18),
         pw.Center(child: txt('فرقة الشغف .. معاً لعمل أفضل', font,
@@ -135,13 +134,13 @@ class ReportPdfService {
         pw.SizedBox(height: 5),
         pw.Container(height: 3, color: green),
         pw.SizedBox(height: 6),
-        txt('المسؤول الأول: ' + report.manager1Name + ' - ' + report.manager1Phone,
+        txt('المسؤول الأول: ${report.manager1Name} - ${report.manager1Phone}',
           font, size: 8, color: green),
-        txt('المسؤول الثاني: ' + report.manager2Name + ' - ' + report.manager2Phone,
+        txt('المسؤول الثاني: ${report.manager2Name} - ${report.manager2Phone}',
           font, size: 8, color: green),
       ],
       footer: (ctx) => pw.Center(child: txt(
-        'صفحة ' + ctx.pageNumber.toString() + ' من ' + ctx.pagesCount.toString(),
+        'صفحة ${ctx.pageNumber} من ${ctx.pagesCount}',
         font, size: 8, color: PdfColors.grey700, align: pw.TextAlign.center)),
     ));
     return doc.save();
