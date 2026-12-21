@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:printing/printing.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../models/report.dart';
 import '../../../models/report_item.dart';
 import 'edit_report_page.dart';
+import '../services/report_pdf_service.dart';
 
 class ReportDetailsPage extends StatefulWidget {
   const ReportDetailsPage({super.key, required this.reportId});
@@ -44,6 +46,25 @@ class _ReportDetailsPageState extends State<ReportDetailsPage> {
       ),
     );
     if (changed == true && mounted) setState(_reload);
+  }
+
+  Future<void> _exportPdf() async {
+    try {
+      final report = await AppDatabase.instance.getReportById(widget.reportId);
+      if (report == null || !mounted) return;
+      final items = await AppDatabase.instance.getReportItems(widget.reportId);
+      final bytes = await ReportPdfService.build(report, items);
+      if (!mounted) return;
+      await Printing.layoutPdf(
+        name: 'Shagaf_Report_${report.formattedReportNumber}.pdf',
+        onLayout: (_) async => bytes,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذر إنشاء ملف PDF. تحقق من توفر الخط العربي ثم حاول مجدداً.')),
+      );
+    }
   }
 
   Future<void> _delete() async {
@@ -91,6 +112,11 @@ class _ReportDetailsPageState extends State<ReportDetailsPage> {
         appBar: AppBar(
           title: const Text('تفاصيل الكشف'),
           actions: [
+            IconButton(
+              tooltip: 'تصدير PDF',
+              onPressed: _exportPdf,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+            ),
             PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'edit') _edit();
