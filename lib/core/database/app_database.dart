@@ -40,13 +40,13 @@ class AppDatabase {
     await db.insert(
       DatabaseConstants.appSettingsTable,
       const AppSettings(
-        teamName: 'فرقة الشغف',
-        activityDescription: 'لتقليعة البصل وسقية وأعمال الزراعة الأخرى',
-        manager1Name: 'سليمان سالمين بازهير',
-        manager1Phone: '775588633',
-        manager2Name: 'محمد علي مقشم',
-        manager2Phone: '773588762',
-        nextReportNumber: 242,
+        teamName: DatabaseConstants.defaultTeamName,
+        activityDescription: DatabaseConstants.defaultActivityDescription,
+        manager1Name: DatabaseConstants.defaultManager1Name,
+        manager1Phone: DatabaseConstants.defaultManager1Phone,
+        manager2Name: DatabaseConstants.defaultManager2Name,
+        manager2Phone: DatabaseConstants.defaultManager2Phone,
+        nextReportNumber: DatabaseConstants.firstReportNumber,
       ).toMap(),
     );
   }
@@ -66,12 +66,21 @@ class AppDatabase {
     return AppSettings.fromMap(rows.first);
   }
 
+  /// Updates header defaults without ever overwriting the report counter.
   Future<void> saveSettings(AppSettings settings) async {
     final db = await database;
-    await db.insert(
+    await db.update(
       DatabaseConstants.appSettingsTable,
-      settings.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
+      {
+        'team_name': settings.teamName,
+        'activity_description': settings.activityDescription,
+        'manager_1_name': settings.manager1Name,
+        'manager_1_phone': settings.manager1Phone,
+        'manager_2_name': settings.manager2Name,
+        'manager_2_phone': settings.manager2Phone,
+      },
+      where: 'id = ?',
+      whereArgs: [1],
     );
   }
 
