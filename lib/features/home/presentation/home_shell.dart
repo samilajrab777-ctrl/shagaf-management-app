@@ -363,6 +363,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                   ));
                   if (dialogContext.mounted) Navigator.pop(dialogContext, true);
                 } catch (_) {
+                  if (!mounted) return;
                   setDialogState(() => saving = false);
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('تعذر حفظ البيانات. حاول مرة أخرى.')),
