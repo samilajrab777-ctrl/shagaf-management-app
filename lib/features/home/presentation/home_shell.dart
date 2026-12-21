@@ -305,84 +305,10 @@ class _SettingsPageState extends State<_SettingsPage> {
   }
 
   Future<void> _editSettings(AppSettings settings) async {
-    final formKey = GlobalKey<FormState>();
-    final teamName = TextEditingController(text: settings.teamName);
-    final activity = TextEditingController(text: settings.activityDescription);
-    final manager1 = TextEditingController(text: settings.manager1Name);
-    final phone1 = TextEditingController(text: settings.manager1Phone);
-    final manager2 = TextEditingController(text: settings.manager2Name);
-    final phone2 = TextEditingController(text: settings.manager2Phone);
-    var saving = false;
-
     final updated = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('تعديل بيانات الفرقة'),
-          content: SizedBox(
-            width: 440,
-            child: Form(
-              key: formKey,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _editField(teamName, 'اسم الفرقة'),
-                    _editField(activity, 'وصف النشاط', maxLines: 3),
-                    const SizedBox(height: 8),
-                    _editField(manager1, 'اسم المسؤول الأول'),
-                    _editField(phone1, 'هاتف المسؤول الأول',
-                        keyboardType: TextInputType.phone),
-                    const SizedBox(height: 8),
-                    _editField(manager2, 'اسم المسؤول الثاني'),
-                    _editField(phone2, 'هاتف المسؤول الثاني',
-                        keyboardType: TextInputType.phone),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: saving ? null : () => Navigator.pop(dialogContext, false),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              onPressed: saving ? null : () async {
-                if (!formKey.currentState!.validate()) return;
-                setDialogState(() => saving = true);
-                try {
-                  await AppDatabase.instance.saveSettings(AppSettings(
-                    teamName: teamName.text.trim(),
-                    activityDescription: activity.text.trim(),
-                    manager1Name: manager1.text.trim(),
-                    manager1Phone: phone1.text.trim(),
-                    manager2Name: manager2.text.trim(),
-                    manager2Phone: phone2.text.trim(),
-                    nextReportNumber: settings.nextReportNumber,
-                  ));
-                  if (dialogContext.mounted) Navigator.pop(dialogContext, true);
-                } catch (_) {
-                  if (!dialogContext.mounted) return;
-                  setDialogState(() => saving = false);
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(content: Text('تعذر حفظ البيانات. حاول مرة أخرى.')),
-                  );
-                }
-              },
-              child: Text(saving ? 'جارٍ الحفظ...' : 'حفظ التعديلات'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => _EditSettingsDialog(settings: settings),
     );
-
-    teamName.dispose();
-    activity.dispose();
-    manager1.dispose();
-    phone1.dispose();
-    manager2.dispose();
-    phone2.dispose();
 
     if (updated == true && mounted) {
       setState(_reload);
@@ -390,28 +316,6 @@ class _SettingsPageState extends State<_SettingsPage> {
         const SnackBar(content: Text('تم تحديث بيانات الفرقة بنجاح')),
       );
     }
-  }
-
-  Widget _editField(
-    TextEditingController controller,
-    String label, {
-    int maxLines = 1,
-    TextInputType? keyboardType,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: TextFormField(
-        controller: controller,
-        maxLines: maxLines,
-        keyboardType: keyboardType,
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-        ),
-        validator: (value) =>
-            value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null,
-      ),
-    );
   }
 
   @override
@@ -488,6 +392,136 @@ class _SettingsPageState extends State<_SettingsPage> {
           ],
         );
       },
+    );
+  }
+}
+
+
+class _EditSettingsDialog extends StatefulWidget {
+  const _EditSettingsDialog({required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  State<_EditSettingsDialog> createState() => _EditSettingsDialogState();
+}
+
+class _EditSettingsDialogState extends State<_EditSettingsDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _teamName;
+  late final TextEditingController _activity;
+  late final TextEditingController _manager1;
+  late final TextEditingController _phone1;
+  late final TextEditingController _manager2;
+  late final TextEditingController _phone2;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final settings = widget.settings;
+    _teamName = TextEditingController(text: settings.teamName);
+    _activity = TextEditingController(text: settings.activityDescription);
+    _manager1 = TextEditingController(text: settings.manager1Name);
+    _phone1 = TextEditingController(text: settings.manager1Phone);
+    _manager2 = TextEditingController(text: settings.manager2Name);
+    _phone2 = TextEditingController(text: settings.manager2Phone);
+  }
+
+  @override
+  void dispose() {
+    _teamName.dispose();
+    _activity.dispose();
+    _manager1.dispose();
+    _phone1.dispose();
+    _manager2.dispose();
+    _phone2.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    try {
+      await AppDatabase.instance.saveSettings(AppSettings(
+        teamName: _teamName.text.trim(),
+        activityDescription: _activity.text.trim(),
+        manager1Name: _manager1.text.trim(),
+        manager1Phone: _phone1.text.trim(),
+        manager2Name: _manager2.text.trim(),
+        manager2Phone: _phone2.text.trim(),
+        nextReportNumber: widget.settings.nextReportNumber,
+      ));
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذر حفظ البيانات. حاول مرة أخرى.')),
+      );
+    }
+  }
+
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    int maxLines = 1,
+    TextInputType? keyboardType,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextFormField(
+        controller: controller,
+        maxLines: maxLines,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+        ),
+        validator: (value) =>
+            value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('تعديل بيانات الفرقة'),
+      content: SizedBox(
+        width: 440,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _field(_teamName, 'اسم الفرقة'),
+                _field(_activity, 'وصف النشاط', maxLines: 3),
+                const SizedBox(height: 8),
+                _field(_manager1, 'اسم المسؤول الأول'),
+                _field(_phone1, 'هاتف المسؤول الأول',
+                    keyboardType: TextInputType.phone),
+                const SizedBox(height: 8),
+                _field(_manager2, 'اسم المسؤول الثاني'),
+                _field(_phone2, 'هاتف المسؤول الثاني',
+                    keyboardType: TextInputType.phone),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton(
+          onPressed: _saving ? null : _save,
+          child: Text(_saving ? 'جارٍ الحفظ...' : 'حفظ التعديلات'),
+        ),
+      ],
     );
   }
 }
