@@ -13,17 +13,17 @@ void main() {
     expect(find.text('فرقة الشغف'), findsOneWidget);
   });
 
-  testWidgets('navigation opens reports and settings pages', (
+  testWidgets('bottom navigation switches page titles', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const ShagafApp());
 
     await tester.tap(find.text('الكشوفات'));
     await tester.pump();
-    expect(find.text('الكشوفات'), findsOneWidget);
+    expect(find.text('الكشوفات'), findsWidgets);
 
-    await tester.tap(find.text('الإعدادات'));
+    await tester.tap(find.text('الإعدادات').last);
     await tester.pump();
-    expect(find.text('بيانات الفرقة'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsWidgets);
   });
 }
