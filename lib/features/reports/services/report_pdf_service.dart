@@ -54,7 +54,7 @@ class ReportPdfService {
         cell(money(item.totalAmount), font, bold: true, background: rowColor),
         cell(money(item.dailyWage), font, background: rowColor),
         cell(item.daysCount.toString(), font, background: rowColor),
-        cell(item.workerName, font, background: rowColor, align: pw.TextAlign.right),
+        cell(entry.key == 0 ? 'المعلم: ${item.workerName}' : item.workerName, font, background: rowColor, align: pw.TextAlign.right),
         cell(item.rowNumber.toString(), font, background: rowColor),
       ]);
     }).toList();
@@ -186,7 +186,7 @@ class ReportPdfService {
               cell('إجمالي الأجرة', font, header: true),
               cell('الأجرة اليومية', font, header: true),
               cell('عدد الأيام', font, header: true),
-              cell('اسم العامل', font, header: true),
+              cell('اسم العامل / المعلم', font, header: true),
               cell('الرقم', font, header: true),
             ]),
             ...workerRows,
@@ -195,8 +195,9 @@ class ReportPdfService {
         pw.Table(border: pw.TableBorder.all(color: green),
           columnWidths: {0: const pw.FlexColumnWidth(1.2), 1: const pw.FlexColumnWidth(1)},
           children: [
-            summary('مجموع أجور العمال', money(report.workersTotal), font, true),
-            summary('أجرة المعلم', money(report.teacherFee), font, false),
+            summary('مجموع الأجور (المعلم والعمال)', money(report.workersTotal), font, true),
+            if (report.teacherFee > 0)
+              summary('أجرة المعلم السابقة', money(report.teacherFee), font, false),
             summary('المجموع الكلي', money(report.grandTotal), font, true, true),
           ]),
         pw.SizedBox(height: 20),
