@@ -190,7 +190,7 @@ class _EditReportPageState extends State<EditReportPage> {
               Row(
                 children: [
                   const Expanded(
-                    child: Text('العمال',
+                    child: Text('بيانات المعلم والعمال',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   ),
                   TextButton.icon(
