@@ -29,7 +29,8 @@ class _CreateReportPageState extends State<CreateReportPage> {
   final _requestedFrom = TextEditingController();
   final _teacherFee = TextEditingController(text: '0');
   final _notes = TextEditingController();
-  final List<_WorkerFields> _workers = [_WorkerFields()];
+  final List<_WorkerFields> _workers =
+      List.generate(10, (_) => _WorkerFields());
   bool _saving = false;
 
   @override
