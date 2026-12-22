@@ -27,7 +27,6 @@ class _WorkerFields {
 class _CreateReportPageState extends State<CreateReportPage> {
   final _formKey = GlobalKey<FormState>();
   final _requestedFrom = TextEditingController();
-  final _teacherFee = TextEditingController(text: '0');
   final _notes = TextEditingController();
   final List<_WorkerFields> _workers =
       List.generate(10, (_) => _WorkerFields());
@@ -36,7 +35,6 @@ class _CreateReportPageState extends State<CreateReportPage> {
   @override
   void dispose() {
     _requestedFrom.dispose();
-    _teacherFee.dispose();
     _notes.dispose();
     for (final worker in _workers) {
       worker.dispose();
@@ -50,7 +48,7 @@ class _CreateReportPageState extends State<CreateReportPage> {
         return sum + _number(worker.days.text) * _number(worker.wage.text);
       });
 
-  int get _grandTotal => _workersTotal + _number(_teacherFee.text);
+  int get _grandTotal => _workersTotal;
 
   String? _requiredText(String? value) {
     if (value == null || value.trim().isEmpty) return 'هذا الحقل مطلوب';
@@ -94,7 +92,7 @@ class _CreateReportPageState extends State<CreateReportPage> {
         reportDate: now,
         requestedFrom: _requestedFrom.text.trim(),
         notes: _notes.text.trim(),
-        teacherFee: _number(_teacherFee.text),
+        teacherFee: 0,
         workersTotal: _workersTotal,
         grandTotal: _grandTotal,
         teamName: settings.teamName,
@@ -202,19 +200,13 @@ class _CreateReportPageState extends State<CreateReportPage> {
               const Text('الإجماليات',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
-              _numberField(controller: _teacherFee, label: 'أجرة المعلم (ريال يمني)'),
-              const SizedBox(height: 12),
               Card(
                 color: AppColors.secondary,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      _totalLine('مجموع أجور العمال', _workersTotal),
-                      const SizedBox(height: 8),
-                      _totalLine('أجرة المعلم', _number(_teacherFee.text)),
-                      const Divider(),
-                      _totalLine('الإجمالي النهائي', _grandTotal, bold: true),
+                      _totalLine('مجموع الأجور (المعلم والعمال)', _grandTotal, bold: true),
                     ],
                   ),
                 ),
@@ -249,7 +241,7 @@ class _CreateReportPageState extends State<CreateReportPage> {
             Row(
               children: [
                 Expanded(
-                  child: Text('العامل ${index + 1}',
+                  child: Text(index == 0 ? 'المعلم' : 'العامل ${index + 1}',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
                 if (_workers.length > 1)
@@ -269,7 +261,7 @@ class _CreateReportPageState extends State<CreateReportPage> {
             TextFormField(
               controller: worker.name,
               decoration: const InputDecoration(
-                labelText: 'اسم العامل',
+                labelText: index == 0 ? 'اسم المعلم' : 'اسم العامل',
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
