@@ -40,7 +40,6 @@ class _EditReportPageState extends State<EditReportPage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _requestedFrom;
   late final TextEditingController _notes;
-  late final TextEditingController _teacherFee;
   late final List<_EditWorkerFields> _workers;
   bool _saving = false;
 
@@ -49,7 +48,6 @@ class _EditReportPageState extends State<EditReportPage> {
     super.initState();
     _requestedFrom = TextEditingController(text: widget.report.requestedFrom);
     _notes = TextEditingController(text: widget.report.notes);
-    _teacherFee = TextEditingController(text: widget.report.teacherFee.toString());
     _workers = widget.items
         .map((item) => _EditWorkerFields(
               name: item.workerName,
@@ -64,7 +62,6 @@ class _EditReportPageState extends State<EditReportPage> {
   void dispose() {
     _requestedFrom.dispose();
     _notes.dispose();
-    _teacherFee.dispose();
     for (final worker in _workers) {
       worker.dispose();
     }
@@ -81,7 +78,7 @@ class _EditReportPageState extends State<EditReportPage> {
                 _number(worker.wageController.text),
       );
 
-  int get _grandTotal => _workersTotal + _number(_teacherFee.text);
+  int get _grandTotal => _workersTotal + widget.report.teacherFee;
 
   String? _required(String? value) =>
       value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null;
@@ -103,7 +100,7 @@ class _EditReportPageState extends State<EditReportPage> {
         reportDate: widget.report.reportDate,
         requestedFrom: _requestedFrom.text.trim(),
         notes: _notes.text.trim(),
-        teacherFee: _number(_teacherFee.text),
+        teacherFee: widget.report.teacherFee,
         workersTotal: _workersTotal,
         grandTotal: _grandTotal,
         teamName: widget.report.teamName,
@@ -206,17 +203,12 @@ class _EditReportPageState extends State<EditReportPage> {
               for (var index = 0; index < _workers.length; index++)
                 _workerCard(index),
               const SizedBox(height: 12),
-              _numberField(_teacherFee, 'أجرة المعلم (ريال يمني)'),
-              const SizedBox(height: 12),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      _totalLine('مجموع أجور العمال', _workersTotal),
-                      _totalLine('أجرة المعلم', _number(_teacherFee.text)),
-                      const Divider(),
-                      _totalLine('الإجمالي النهائي', _grandTotal, bold: true),
+                      _totalLine('مجموع الأجور (المعلم والعمال)', _grandTotal, bold: true),
                     ],
                   ),
                 ),
@@ -246,7 +238,7 @@ class _EditReportPageState extends State<EditReportPage> {
           children: [
             Row(
               children: [
-                Expanded(child: Text('العامل ${index + 1}')),
+                Expanded(child: Text(index == 0 ? 'المعلم' : 'العامل ${index + 1}')), 
                 if (_workers.length > 1)
                   IconButton(
                     onPressed: () => setState(() {
@@ -260,7 +252,7 @@ class _EditReportPageState extends State<EditReportPage> {
             TextFormField(
               controller: worker.nameController,
               decoration: const InputDecoration(
-                labelText: 'اسم العامل',
+                labelText: index == 0 ? 'اسم المعلم' : 'اسم العامل',
                 border: OutlineInputBorder(),
               ),
               validator: _required,
