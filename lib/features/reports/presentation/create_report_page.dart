@@ -183,7 +183,7 @@ class _CreateReportPageState extends State<CreateReportPage> {
               Row(
                 children: [
                   const Expanded(
-                    child: Text('بيانات العمال',
+                    child: Text('بيانات المعلم والعمال',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   ),
                   TextButton.icon(
@@ -260,7 +260,7 @@ class _CreateReportPageState extends State<CreateReportPage> {
             const SizedBox(height: 8),
             TextFormField(
               controller: worker.name,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: index == 0 ? 'اسم المعلم' : 'اسم العامل',
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -278,7 +278,7 @@ class _CreateReportPageState extends State<CreateReportPage> {
             const SizedBox(height: 8),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Text('إجمالي العامل: $total ر.ي',
+              child: Text('${index == 0 ? 'إجمالي المعلم' : 'إجمالي العامل'}: $total ر.ي',
                   style: const TextStyle(
                       color: AppColors.primary, fontWeight: FontWeight.bold)),
             ),
