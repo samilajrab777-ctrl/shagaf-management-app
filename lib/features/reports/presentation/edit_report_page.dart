@@ -251,7 +251,7 @@ class _EditReportPageState extends State<EditReportPage> {
             ),
             TextFormField(
               controller: worker.nameController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: index == 0 ? 'اسم المعلم' : 'اسم العامل',
                 border: OutlineInputBorder(),
               ),
@@ -268,7 +268,7 @@ class _EditReportPageState extends State<EditReportPage> {
             const SizedBox(height: 8),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Text('إجمالي العامل: $total ر.ي'),
+              child: Text('${index == 0 ? 'إجمالي المعلم' : 'إجمالي العامل'}: $total ر.ي'),
             ),
           ],
         ),
