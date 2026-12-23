@@ -2,7 +2,7 @@ class DatabaseConstants {
   DatabaseConstants._();
 
   static const String databaseName = 'shagaf_management.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
 
   static const String reportsTable = 'reports';
   static const String reportItemsTable = 'report_items';
@@ -15,7 +15,7 @@ class DatabaseConstants {
   static const String defaultManager1Phone = '775588633';
   static const String defaultManager2Name = 'محمد علي مقشم';
   static const String defaultManager2Phone = '773588762';
-  static const int firstReportNumber = 242;
+  static const int firstReportNumber = 1;
 
   static const String createReportsTable = '''
     CREATE TABLE $reportsTable (
@@ -63,7 +63,7 @@ class DatabaseConstants {
       manager_1_phone TEXT NOT NULL,
       manager_2_name TEXT NOT NULL,
       manager_2_phone TEXT NOT NULL,
-      next_report_number INTEGER NOT NULL CHECK (next_report_number >= $firstReportNumber)
+      next_report_number INTEGER NOT NULL CHECK (next_report_number >= 1)
     )
   ''';
 }
