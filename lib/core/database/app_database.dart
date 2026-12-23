@@ -27,9 +27,46 @@ class AppDatabase {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
 
     return _database!;
+  }
+
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        CREATE TABLE app_settings_new (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          team_name TEXT NOT NULL,
+          activity_description TEXT NOT NULL,
+          manager_1_name TEXT NOT NULL,
+          manager_1_phone TEXT NOT NULL,
+          manager_2_name TEXT NOT NULL,
+          manager_2_phone TEXT NOT NULL,
+          next_report_number INTEGER NOT NULL CHECK (next_report_number >= 1)
+        )
+      ''');
+
+      await db.execute('''
+        INSERT INTO app_settings_new (
+          id, team_name, activity_description,
+          manager_1_name, manager_1_phone,
+          manager_2_name, manager_2_phone, next_report_number
+        )
+        SELECT
+          id, team_name, activity_description,
+          manager_1_name, manager_1_phone,
+          manager_2_name, manager_2_phone, 1
+        FROM ${DatabaseConstants.appSettingsTable}
+      ''');
+
+      await db.execute('DROP TABLE ${DatabaseConstants.appSettingsTable}');
+      await db.execute(
+        'ALTER TABLE app_settings_new RENAME TO ${DatabaseConstants.appSettingsTable}',
+      );
+    }
   }
 
   Future<void> _onCreate(Database db, int version) async {
