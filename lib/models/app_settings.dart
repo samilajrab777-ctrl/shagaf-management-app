@@ -18,7 +18,7 @@ class AppSettings {
     required this.manager1Phone,
     required this.manager2Name,
     required this.manager2Phone,
-    this.nextReportNumber = 242,
+    this.nextReportNumber = 1,
   });
 
   Map<String, dynamic> toMap() => {
